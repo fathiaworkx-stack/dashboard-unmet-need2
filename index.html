@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Unmet Need Keluarga Berencana Indonesia 2025</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bulma.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #2c5282;
+            --accent: #c53030;
+            --light: #f7fafc;
+            --dark: #1a202c;
+            --border: #e2e8f0;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid var(--secondary);
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+        }
+        .card:nth-child(2) { border-left-color: var(--accent); }
+        .card:nth-child(3) { border-left-color: #dd6b20; }
+        .card:nth-child(4) { border-left-color: #38a169; }
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        .card:nth-child(2) .card-value { color: var(--accent); }
+        .card:nth-child(3) .card-value { color: #dd6b20; }
+        .card:nth-child(4) .card-value { color: #38a169; }
+        .card-label {
+            font-size: 0.95rem;
+            color: #718096;
+            font-weight: 500;
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.35em 0.65em;
+            font-size: 0.85em;
+            font-weight: 600;
+            border-radius: 6px;
+            color: white;
+        }
+        .badge-high { background: #c53030; }
+        .badge-medium { background: #dd6b20; }
+        .badge-low { background: #38a169; }
+        .badge-very-high { background: #7f1d1d; }
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.5rem;
+        }
+        .dataTables_wrapper .dataTables_length select {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.4rem;
+        }
+        table.dataTable thead th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        table.dataTable tbody td {
+            padding: 0.75rem 1rem;
+        }
+        .legend-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .card-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dashboard Unmet Need Keluarga Berencana</h1>
+        <p>Pemetaan Data Unmet Need per Provinsi dan Kabupaten/Kota di Atas 11% | Tahun 2025</p>
+    </div>
+
+    <div class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card">
+                <div class="card-icon">🏛️</div>
+                <div class="card-value">38</div>
+                <div class="card-label">Total Provinsi</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📍</div>
+                <div class="card-value">326</div>
+                <div class="card-label">Kab/Kota di Atas 11%</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <div class="card-value">514</div>
+                <div class="card-label">Total Kab/Kota Terdata</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📈</div>
+                <div class="card-value">63.4%</div>
+                <div class="card-label">Persentase di Atas 11%</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="chart-grid">
+            <div class="chart-container">
+                <div class="chart-title">🔥 Top 20 Kab/Kota - Unmet Need Tertinggi</div>
+                <div class="chart-wrapper">
+                    <canvas id="top20Chart"></canvas>
+                </div>
+                <div class="legend-bar">
+                    <div class="legend-item"><div class="legend-color" style="background:#7f1d1d"></div> ≥40% (Sangat Tinggi)</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#dc2626"></div> 20-39% (Tinggi)</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#f87171"></div> 15-19% (Sedang)</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#fecaca"></div> 11-14% (Batas)</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">📊 Persentase Kab/Kota di Atas 11% per Provinsi</div>
+                <div class="chart-wrapper">
+                    <canvas id="provPercentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                <div class="chart-title">📉 Rata-rata Unmet Need per Provinsi</div>
+                <div class="chart-wrapper">
+                    <canvas id="provAvgChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">📍 Jumlah Kab/Kota di Atas 11% per Provinsi</div>
+                <div class="chart-wrapper">
+                    <canvas id="provCountChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div class="chart-title">📋 Data Lengkap per Kabupaten/Kota</div>
+            <table id="dataTable" class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Provinsi</th>
+                        <th>Kabupaten/Kota</th>
+                        <th>Unmet Need KB 2025</th>
+                        <th>Kategori</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Sumber: Hasil Pemutakhiran PK-25 | Dashboard interaktif untuk pemetaan unmet need keluarga berencana</p>
+    </div>
+
+    <script>
+        
+function getColor(value) {
+    if (value >= 40) return '#7f1d1d';
+    if (value >= 30) return '#991b1b';
+    if (value >= 25) return '#b91c1c';
+    if (value >= 20) return '#dc2626';
+    if (value >= 17) return '#ef4444';
+    if (value >= 15) return '#f87171';
+    if (value >= 13) return '#fca5a5';
+    return '#fecaca';
+}
+
+
+        // Data from Python
+        const top20Data = [{"provinsi": "PAPUA BARAT DAYA", "nama": "TAMBRAUW", "unmet_need": 68.0}, {"provinsi": "PAPUA SELATAN", "nama": "ASMAT", "unmet_need": 58.2}, {"provinsi": "PAPUA SELATAN", "nama": "BOVEN DIGOEL", "unmet_need": 52.9}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "PUNCAK BINTANG", "unmet_need": 52.4}, {"provinsi": "PAPUA TENGAH", "nama": "INTAN JAYA", "unmet_need": 52.1}, {"provinsi": "PAPUA BARAT DAYA", "nama": "KOTA SORONG", "unmet_need": 51.1}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "LANNY JAYA", "unmet_need": 49.6}, {"provinsi": "PAPUA", "nama": "KOTA JAYAPURA", "unmet_need": 48.5}, {"provinsi": "PAPUA BARAT DAYA", "nama": "MAYBRAT", "unmet_need": 48.4}, {"provinsi": "PAPUA BARAT DAYA", "nama": "SORONG SELATAN", "unmet_need": 47.1}, {"provinsi": "PAPUA", "nama": "BIAK NUMFOR", "unmet_need": 46.6}, {"provinsi": "MALUKU", "nama": "MALUKU BARAT DAYA", "unmet_need": 45.3}, {"provinsi": "PAPUA", "nama": "JAYAPURA", "unmet_need": 43.9}, {"provinsi": "NTT", "nama": "FLORES TIMUR", "unmet_need": 42.7}, {"provinsi": "PAPUA BARAT", "nama": "TELUK WONDAMA", "unmet_need": 42.4}, {"provinsi": "PAPUA SELATAN", "nama": "MAPPI", "unmet_need": 42.1}, {"provinsi": "NTT", "nama": "NAGEKEO", "unmet_need": 41.9}, {"provinsi": "NTT", "nama": "ROTE NDAO", "unmet_need": 41.0}, {"provinsi": "PAPUA BARAT", "nama": "TELUK BINTUNI", "unmet_need": 40.1}, {"provinsi": "NTT", "nama": "KOTA KUPANG", "unmet_need": 36.6}];
+        const provSummary = [{"provinsi": "SUMATERA UTARA", "count": 33, "total": 33, "percentage": 100.0, "avg_unmet": 22.2, "max_unmet": 32.2, "min_unmet": 12.4}, {"provinsi": "NTT", "count": 22, "total": 22, "percentage": 100.0, "avg_unmet": 26.2, "max_unmet": 42.7, "min_unmet": 13.8}, {"provinsi": "SULAWESI SELATAN", "count": 19, "total": 24, "percentage": 79.2, "avg_unmet": 15.3, "max_unmet": 19.0, "min_unmet": 12.0}, {"provinsi": "JAWA TENGAH", "count": 16, "total": 35, "percentage": 45.7, "avg_unmet": 13.7, "max_unmet": 17.6, "min_unmet": 11.3}, {"provinsi": "SULAWESI TENGGARA", "count": 16, "total": 17, "percentage": 94.1, "avg_unmet": 18.1, "max_unmet": 33.3, "min_unmet": 12.4}, {"provinsi": "JAWA BARAT", "count": 15, "total": 27, "percentage": 55.6, "avg_unmet": 14.3, "max_unmet": 18.5, "min_unmet": 11.2}, {"provinsi": "ACEH", "count": 14, "total": 23, "percentage": 60.9, "avg_unmet": 16.2, "max_unmet": 25.9, "min_unmet": 11.5}, {"provinsi": "SUMATERA BARAT", "count": 14, "total": 19, "percentage": 73.7, "avg_unmet": 16.6, "max_unmet": 32.3, "min_unmet": 12.1}, {"provinsi": "SULAWESI UTARA", "count": 14, "total": 15, "percentage": 93.3, "avg_unmet": 16.8, "max_unmet": 26.8, "min_unmet": 11.2}, {"provinsi": "SULAWESI TENGAH", "count": 11, "total": 13, "percentage": 84.6, "avg_unmet": 17.0, "max_unmet": 21.9, "min_unmet": 12.0}, {"provinsi": "MALUKU", "count": 11, "total": 11, "percentage": 100.0, "avg_unmet": 25.9, "max_unmet": 45.3, "min_unmet": 12.9}, {"provinsi": "RIAU", "count": 10, "total": 12, "percentage": 83.3, "avg_unmet": 17.2, "max_unmet": 29.6, "min_unmet": 11.1}, {"provinsi": "JAWA TIMUR", "count": 9, "total": 38, "percentage": 23.7, "avg_unmet": 13.8, "max_unmet": 20.3, "min_unmet": 11.2}, {"provinsi": "KALIMANTAN BARAT", "count": 9, "total": 14, "percentage": 64.3, "avg_unmet": 15.2, "max_unmet": 23.0, "min_unmet": 11.3}, {"provinsi": "KALIMANTAN TIMUR", "count": 9, "total": 10, "percentage": 90.0, "avg_unmet": 17.9, "max_unmet": 26.2, "min_unmet": 12.2}, {"provinsi": "PAPUA", "count": 9, "total": 9, "percentage": 100.0, "avg_unmet": 37.6, "max_unmet": 48.5, "min_unmet": 25.3}, {"provinsi": "PAPUA PEGUNUNGAN", "count": 8, "total": 8, "percentage": 100.0, "avg_unmet": 30.5, "max_unmet": 52.4, "min_unmet": 17.0}, {"provinsi": "LAMPUNG", "count": 7, "total": 15, "percentage": 46.7, "avg_unmet": 13.4, "max_unmet": 17.2, "min_unmet": 11.5}, {"provinsi": "BALI", "count": 7, "total": 9, "percentage": 77.8, "avg_unmet": 14.1, "max_unmet": 18.2, "min_unmet": 11.3}, {"provinsi": "MALUKU UTARA", "count": 7, "total": 10, "percentage": 70.0, "avg_unmet": 16.4, "max_unmet": 25.4, "min_unmet": 12.2}, {"provinsi": "SUMATERA SELATAN", "count": 6, "total": 17, "percentage": 35.3, "avg_unmet": 13.7, "max_unmet": 17.0, "min_unmet": 11.2}, {"provinsi": "DKI JAKARTA", "count": 6, "total": 6, "percentage": 100.0, "avg_unmet": 23.0, "max_unmet": 24.7, "min_unmet": 21.7}, {"provinsi": "PAPUA BARAT", "count": 6, "total": 7, "percentage": 85.7, "avg_unmet": 31.0, "max_unmet": 42.4, "min_unmet": 17.9}, {"provinsi": "PAPUA BARAT DAYA", "count": 6, "total": 6, "percentage": 100.0, "avg_unmet": 49.0, "max_unmet": 68.0, "min_unmet": 30.6}, {"provinsi": "PAPUA TENGAH", "count": 6, "total": 8, "percentage": 75.0, "avg_unmet": 29.5, "max_unmet": 52.1, "min_unmet": 14.2}, {"provinsi": "KALIMANTAN UTARA", "count": 5, "total": 5, "percentage": 100.0, "avg_unmet": 17.8, "max_unmet": 22.5, "min_unmet": 14.0}, {"provinsi": "GORONTALO", "count": 5, "total": 6, "percentage": 83.3, "avg_unmet": 13.8, "max_unmet": 15.8, "min_unmet": 11.1}, {"provinsi": "SULAWESI BARAT", "count": 5, "total": 6, "percentage": 83.3, "avg_unmet": 22.2, "max_unmet": 30.0, "min_unmet": 14.4}, {"provinsi": "DIY", "count": 4, "total": 5, "percentage": 80.0, "avg_unmet": 18.7, "max_unmet": 23.1, "min_unmet": 14.3}, {"provinsi": "PAPUA SELATAN", "count": 4, "total": 4, "percentage": 100.0, "avg_unmet": 44.2, "max_unmet": 58.2, "min_unmet": 23.8}, {"provinsi": "KEPULAUAN RIAU", "count": 3, "total": 7, "percentage": 42.9, "avg_unmet": 16.7, "max_unmet": 19.2, "min_unmet": 12.1}, {"provinsi": "JAMBI", "count": 2, "total": 11, "percentage": 18.2, "avg_unmet": 11.1, "max_unmet": 11.2, "min_unmet": 11.1}, {"provinsi": "NTB", "count": 2, "total": 10, "percentage": 20.0, "avg_unmet": 13.2, "max_unmet": 14.0, "min_unmet": 12.5}, {"provinsi": "KALIMANTAN SELATAN", "count": 2, "total": 13, "percentage": 15.4, "avg_unmet": 13.5, "max_unmet": 14.5, "min_unmet": 12.5}, {"provinsi": "BENGKULU", "count": 1, "total": 10, "percentage": 10.0, "avg_unmet": 14.4, "max_unmet": 14.4, "min_unmet": 14.4}, {"provinsi": "KEPULAUAN BANGKA BELITUNG", "count": 1, "total": 7, "percentage": 14.3, "avg_unmet": 16.4, "max_unmet": 16.4, "min_unmet": 16.4}, {"provinsi": "BANTEN", "count": 1, "total": 8, "percentage": 12.5, "avg_unmet": 16.8, "max_unmet": 16.8, "min_unmet": 16.8}, {"provinsi": "KALIMANTAN TENGAH", "count": 1, "total": 14, "percentage": 7.1, "avg_unmet": 13.7, "max_unmet": 13.7, "min_unmet": 13.7}];
+        const allData = [{"provinsi": "ACEH", "nama": "ACEH TENGGARA", "unmet_need": 25.9}, {"provinsi": "ACEH", "nama": "KOTA BANDA ACEH", "unmet_need": 21.5}, {"provinsi": "ACEH", "nama": "KOTA SUBULUSSALAM", "unmet_need": 18.8}, {"provinsi": "ACEH", "nama": "ACEH SINGKIL", "unmet_need": 18.5}, {"provinsi": "ACEH", "nama": "ACEH TAMIANG", "unmet_need": 17.9}, {"provinsi": "ACEH", "nama": "NAGAN RAYA", "unmet_need": 16.8}, {"provinsi": "ACEH", "nama": "KOTA LHOKSEUMAWE", "unmet_need": 16.1}, {"provinsi": "ACEH", "nama": "PIDIE", "unmet_need": 15.0}, {"provinsi": "ACEH", "nama": "ACEH BESAR", "unmet_need": 14.4}, {"provinsi": "ACEH", "nama": "BIREUEN", "unmet_need": 14.0}, {"provinsi": "ACEH", "nama": "ACEH TIMUR", "unmet_need": 12.8}, {"provinsi": "ACEH", "nama": "ACEH BARAT", "unmet_need": 12.0}, {"provinsi": "ACEH", "nama": "PIDIE JAYA", "unmet_need": 11.9}, {"provinsi": "ACEH", "nama": "ACEH SELATAN", "unmet_need": 11.5}, {"provinsi": "SUMATERA UTARA", "nama": "DAIRI", "unmet_need": 32.2}, {"provinsi": "SUMATERA UTARA", "nama": "SIMALUNGUN", "unmet_need": 29.8}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA MEDAN", "unmet_need": 29.7}, {"provinsi": "SUMATERA UTARA", "nama": "KARO", "unmet_need": 29.4}, {"provinsi": "SUMATERA UTARA", "nama": "HUMBANG HASUNDUTAN", "unmet_need": 28.9}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA SIBOLGA", "unmet_need": 27.5}, {"provinsi": "SUMATERA UTARA", "nama": "NIAS BARAT", "unmet_need": 27.3}, {"provinsi": "SUMATERA UTARA", "nama": "NIAS UTARA", "unmet_need": 27.1}, {"provinsi": "SUMATERA UTARA", "nama": "TOBA", "unmet_need": 26.7}, {"provinsi": "SUMATERA UTARA", "nama": "NIAS SELATAN", "unmet_need": 26.1}, {"provinsi": "SUMATERA UTARA", "nama": "PAKPAK BHARAT", "unmet_need": 25.7}, {"provinsi": "SUMATERA UTARA", "nama": "LABUHANBATU", "unmet_need": 24.0}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA PEMATANG SIANTAR", "unmet_need": 23.6}, {"provinsi": "SUMATERA UTARA", "nama": "SAMOSIR", "unmet_need": 23.5}, {"provinsi": "SUMATERA UTARA", "nama": "DELI SERDANG", "unmet_need": 23.4}, {"provinsi": "SUMATERA UTARA", "nama": "PADANG LAWAS", "unmet_need": 23.4}, {"provinsi": "SUMATERA UTARA", "nama": "TAPANULI UTARA", "unmet_need": 22.6}, {"provinsi": "SUMATERA UTARA", "nama": "TAPANULI SELATAN", "unmet_need": 21.5}, {"provinsi": "SUMATERA UTARA", "nama": "NIAS", "unmet_need": 21.3}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA GUNUNGSITOLI", "unmet_need": 20.1}, {"provinsi": "SUMATERA UTARA", "nama": "SERDANG BEDAGAI", "unmet_need": 19.5}, {"provinsi": "SUMATERA UTARA", "nama": "TAPANULI TENGAH", "unmet_need": 19.4}, {"provinsi": "SUMATERA UTARA", "nama": "BATU BARA", "unmet_need": 19.2}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA PADANG SIDEMPUAN", "unmet_need": 18.1}, {"provinsi": "SUMATERA UTARA", "nama": "MANDAILING NATAL", "unmet_need": 18.0}, {"provinsi": "SUMATERA UTARA", "nama": "LABUHANBATU SELATAN", "unmet_need": 17.3}, {"provinsi": "SUMATERA UTARA", "nama": "ASAHAN", "unmet_need": 16.6}, {"provinsi": "SUMATERA UTARA", "nama": "LANGKAT", "unmet_need": 15.9}, {"provinsi": "SUMATERA UTARA", "nama": "PADANG LAWAS UTARA", "unmet_need": 15.8}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA BINJAI", "unmet_need": 15.7}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA TANJUNG BALAI", "unmet_need": 15.4}, {"provinsi": "SUMATERA UTARA", "nama": "KOTA TEBING TINGGI", "unmet_need": 13.9}, {"provinsi": "SUMATERA UTARA", "nama": "LABUHANBATU UTARA", "unmet_need": 12.4}, {"provinsi": "SUMATERA BARAT", "nama": "PADANG PARIAMAN", "unmet_need": 32.3}, {"provinsi": "SUMATERA BARAT", "nama": "SOLOK", "unmet_need": 24.1}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA PADANG", "unmet_need": 19.0}, {"provinsi": "SUMATERA BARAT", "nama": "KEPULAUAN MENTAWAI", "unmet_need": 17.5}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA PARIAMAN", "unmet_need": 16.4}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA PADANG PANJANG", "unmet_need": 16.1}, {"provinsi": "SUMATERA BARAT", "nama": "TANAH DATAR", "unmet_need": 15.4}, {"provinsi": "SUMATERA BARAT", "nama": "LIMA PULUH KOTA", "unmet_need": 15.3}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA SAWAHLUNTO", "unmet_need": 13.6}, {"provinsi": "SUMATERA BARAT", "nama": "PASAMAN BARAT", "unmet_need": 13.3}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA PAYAKUMBUH", "unmet_need": 13.2}, {"provinsi": "SUMATERA BARAT", "nama": "PESISIR SELATAN", "unmet_need": 12.6}, {"provinsi": "SUMATERA BARAT", "nama": "AGAM", "unmet_need": 12.2}, {"provinsi": "SUMATERA BARAT", "nama": "KOTA BUKITTINGGI", "unmet_need": 12.1}, {"provinsi": "RIAU", "nama": "ROKAN HILIR", "unmet_need": 29.6}, {"provinsi": "RIAU", "nama": "ROKAN HULU", "unmet_need": 19.9}, {"provinsi": "RIAU", "nama": "INDRAGIRI HILIR", "unmet_need": 17.5}, {"provinsi": "RIAU", "nama": "KEPULAUAN MERANTI", "unmet_need": 17.1}, {"provinsi": "RIAU", "nama": "SIAK", "unmet_need": 17.0}, {"provinsi": "RIAU", "nama": "KAMPAR", "unmet_need": 16.0}, {"provinsi": "RIAU", "nama": "KOTA DUMAI", "unmet_need": 14.9}, {"provinsi": "RIAU", "nama": "BENGKALIS", "unmet_need": 14.8}, {"provinsi": "RIAU", "nama": "KOTA PEKANBARU", "unmet_need": 14.5}, {"provinsi": "RIAU", "nama": "INDRAGIRI HULU", "unmet_need": 11.1}, {"provinsi": "JAMBI", "nama": "BUNGO", "unmet_need": 11.2}, {"provinsi": "JAMBI", "nama": "TANJUNG JABUNG BARAT", "unmet_need": 11.1}, {"provinsi": "SUMATERA SELATAN", "nama": "KOTA PALEMBANG", "unmet_need": 17.0}, {"provinsi": "SUMATERA SELATAN", "nama": "BANYUASIN", "unmet_need": 15.3}, {"provinsi": "SUMATERA SELATAN", "nama": "OGAN KOMERING ULU SELATAN", "unmet_need": 15.3}, {"provinsi": "SUMATERA SELATAN", "nama": "KOTA PAGAR ALAM", "unmet_need": 11.9}, {"provinsi": "SUMATERA SELATAN", "nama": "KOTA LUBUK LINGGAU", "unmet_need": 11.2}, {"provinsi": "SUMATERA SELATAN", "nama": "OGAN KOMERING ULU TIMUR", "unmet_need": 11.2}, {"provinsi": "BENGKULU", "nama": "KAUR", "unmet_need": 14.4}, {"provinsi": "LAMPUNG", "nama": "PRINGSEWU", "unmet_need": 17.2}, {"provinsi": "LAMPUNG", "nama": "KOTA METRO", "unmet_need": 14.2}, {"provinsi": "LAMPUNG", "nama": "KOTA BANDAR LAMPUNG", "unmet_need": 14.1}, {"provinsi": "LAMPUNG", "nama": "PESISIR BARAT", "unmet_need": 13.0}, {"provinsi": "LAMPUNG", "nama": "MESUJI", "unmet_need": 11.9}, {"provinsi": "LAMPUNG", "nama": "TULANG BAWANG", "unmet_need": 11.9}, {"provinsi": "LAMPUNG", "nama": "TANGGAMUS", "unmet_need": 11.5}, {"provinsi": "KEPULAUAN BANGKA BELITUNG", "nama": "KOTA PANGKAL PINANG", "unmet_need": 16.4}, {"provinsi": "KEPULAUAN RIAU", "nama": "KOTA BATAM", "unmet_need": 19.2}, {"provinsi": "KEPULAUAN RIAU", "nama": "KARIMUN", "unmet_need": 18.9}, {"provinsi": "KEPULAUAN RIAU", "nama": "KOTA TANJUNG PINANG", "unmet_need": 12.1}, {"provinsi": "DKI JAKARTA", "nama": "ADM. KEP. SERIBU", "unmet_need": "NA"}, {"provinsi": "DKI JAKARTA", "nama": "KOTA ADM. JAKARTA PUSAT", "unmet_need": 24.7}, {"provinsi": "DKI JAKARTA", "nama": "KOTA ADM. JAKARTA BARAT", "unmet_need": 24.1}, {"provinsi": "DKI JAKARTA", "nama": "KOTA ADM. JAKARTA TIMUR", "unmet_need": 22.2}, {"provinsi": "DKI JAKARTA", "nama": "KOTA ADM. JAKARTA SELATAN", "unmet_need": 22.1}, {"provinsi": "DKI JAKARTA", "nama": "KOTA ADM. JAKARTA UTARA", "unmet_need": 21.7}, {"provinsi": "JAWA BARAT", "nama": "KOTA BOGOR", "unmet_need": 18.5}, {"provinsi": "JAWA BARAT", "nama": "CIREBON", "unmet_need": 18.2}, {"provinsi": "JAWA BARAT", "nama": "BEKASI", "unmet_need": 17.8}, {"provinsi": "JAWA BARAT", "nama": "KOTA CIREBON", "unmet_need": 17.6}, {"provinsi": "JAWA BARAT", "nama": "BOGOR", "unmet_need": 15.9}, {"provinsi": "JAWA BARAT", "nama": "KUNINGAN", "unmet_need": 15.9}, {"provinsi": "JAWA BARAT", "nama": "KOTA BEKASI", "unmet_need": 13.6}, {"provinsi": "JAWA BARAT", "nama": "KOTA DEPOK", "unmet_need": 12.9}, {"provinsi": "JAWA BARAT", "nama": "KOTA TASIKMALAYA", "unmet_need": 12.5}, {"provinsi": "JAWA BARAT", "nama": "PANGANDARAN", "unmet_need": 12.4}, {"provinsi": "JAWA BARAT", "nama": "KOTA CIMAHI", "unmet_need": 12.3}, {"provinsi": "JAWA BARAT", "nama": "KOTA BANDUNG", "unmet_need": 12.1}, {"provinsi": "JAWA BARAT", "nama": "KARAWANG", "unmet_need": 11.8}, {"provinsi": "JAWA BARAT", "nama": "TASIKMALAYA", "unmet_need": 11.4}, {"provinsi": "JAWA BARAT", "nama": "INDRAMAYU", "unmet_need": 11.2}, {"provinsi": "JAWA TENGAH", "nama": "KOTA TEGAL", "unmet_need": 17.6}, {"provinsi": "JAWA TENGAH", "nama": "KUDUS", "unmet_need": 17.3}, {"provinsi": "JAWA TENGAH", "nama": "SUKOHARJO", "unmet_need": 15.5}, {"provinsi": "JAWA TENGAH", "nama": "PURWOREJO", "unmet_need": 14.8}, {"provinsi": "JAWA TENGAH", "nama": "PEKALONGAN", "unmet_need": 14.7}, {"provinsi": "JAWA TENGAH", "nama": "KOTA SALATIGA", "unmet_need": 14.0}, {"provinsi": "JAWA TENGAH", "nama": "KOTA SURAKARTA", "unmet_need": 13.5}, {"provinsi": "JAWA TENGAH", "nama": "KEBUMEN", "unmet_need": 13.2}, {"provinsi": "JAWA TENGAH", "nama": "KARANGANYAR", "unmet_need": 13.1}, {"provinsi": "JAWA TENGAH", "nama": "KOTA MAGELANG", "unmet_need": 13.1}, {"provinsi": "JAWA TENGAH", "nama": "TEGAL", "unmet_need": 12.8}, {"provinsi": "JAWA TENGAH", "nama": "KLATEN", "unmet_need": 12.6}, {"provinsi": "JAWA TENGAH", "nama": "KOTA SEMARANG", "unmet_need": 11.8}, {"provinsi": "JAWA TENGAH", "nama": "BANYUMAS", "unmet_need": 11.7}, {"provinsi": "JAWA TENGAH", "nama": "KENDAL", "unmet_need": 11.5}, {"provinsi": "JAWA TENGAH", "nama": "BOYOLALI", "unmet_need": 11.3}, {"provinsi": "DIY", "nama": "SLEMAN", "unmet_need": 23.1}, {"provinsi": "DIY", "nama": "KOTA YOGYAKARTA", "unmet_need": 19.2}, {"provinsi": "DIY", "nama": "BANTUL", "unmet_need": 18.1}, {"provinsi": "DIY", "nama": "KULON PROGO", "unmet_need": 14.3}, {"provinsi": "JAWA TIMUR", "nama": "KOTA MALANG", "unmet_need": 20.3}, {"provinsi": "JAWA TIMUR", "nama": "BANGKALAN", "unmet_need": 17.6}, {"provinsi": "JAWA TIMUR", "nama": "TULUNGAGUNG", "unmet_need": 14.2}, {"provinsi": "JAWA TIMUR", "nama": "KOTA SURABAYA", "unmet_need": 13.2}, {"provinsi": "JAWA TIMUR", "nama": "PAMEKASAN", "unmet_need": 13.2}, {"provinsi": "JAWA TIMUR", "nama": "LAMONGAN", "unmet_need": 12.1}, {"provinsi": "JAWA TIMUR", "nama": "PONOROGO", "unmet_need": 11.4}, {"provinsi": "JAWA TIMUR", "nama": "MAGETAN", "unmet_need": 11.3}, {"provinsi": "JAWA TIMUR", "nama": "BLITAR", "unmet_need": 11.2}, {"provinsi": "BANTEN", "nama": "KOTA TANGERANG SELATAN", "unmet_need": 16.8}, {"provinsi": "BALI", "nama": "KOTA DENPASAR", "unmet_need": 18.2}, {"provinsi": "BALI", "nama": "KLUNGKUNG", "unmet_need": 17.4}, {"provinsi": "BALI", "nama": "BULELENG", "unmet_need": 16.8}, {"provinsi": "BALI", "nama": "BANGLI", "unmet_need": 12.4}, {"provinsi": "BALI", "nama": "TABANAN", "unmet_need": 11.5}, {"provinsi": "BALI", "nama": "BADUNG", "unmet_need": 11.3}, {"provinsi": "BALI", "nama": "GIANYAR", "unmet_need": 11.3}, {"provinsi": "NTB", "nama": "KOTA MATARAM", "unmet_need": 14.0}, {"provinsi": "NTB", "nama": "KOTA BIMA", "unmet_need": 12.5}, {"provinsi": "NTT", "nama": "FLORES TIMUR", "unmet_need": 42.7}, {"provinsi": "NTT", "nama": "NAGEKEO", "unmet_need": 41.9}, {"provinsi": "NTT", "nama": "ROTE NDAO", "unmet_need": 41.0}, {"provinsi": "NTT", "nama": "KOTA KUPANG", "unmet_need": 36.6}, {"provinsi": "NTT", "nama": "ENDE", "unmet_need": 33.5}, {"provinsi": "NTT", "nama": "SUMBA TENGAH", "unmet_need": 31.4}, {"provinsi": "NTT", "nama": "SIKKA", "unmet_need": 30.4}, {"provinsi": "NTT", "nama": "SUMBA TIMUR", "unmet_need": 29.0}, {"provinsi": "NTT", "nama": "TIMOR TENGAH SELATAN", "unmet_need": 29.0}, {"provinsi": "NTT", "nama": "LEMBATA", "unmet_need": 26.9}, {"provinsi": "NTT", "nama": "ALOR", "unmet_need": 24.4}, {"provinsi": "NTT", "nama": "NGADA", "unmet_need": 24.0}, {"provinsi": "NTT", "nama": "SABU RAIJUA", "unmet_need": 24.0}, {"provinsi": "NTT", "nama": "SUMBA BARAT DAYA", "unmet_need": 23.4}, {"provinsi": "NTT", "nama": "KUPANG", "unmet_need": 22.5}, {"provinsi": "NTT", "nama": "MANGGARAI", "unmet_need": 20.0}, {"provinsi": "NTT", "nama": "BELU", "unmet_need": 17.9}, {"provinsi": "NTT", "nama": "MANGGARAI TIMUR", "unmet_need": 17.2}, {"provinsi": "NTT", "nama": "SUMBA BARAT", "unmet_need": 16.3}, {"provinsi": "NTT", "nama": "TIMOR TENGAH UTARA", "unmet_need": 15.9}, {"provinsi": "NTT", "nama": "MALAKA", "unmet_need": 14.5}, {"provinsi": "NTT", "nama": "MANGGARAI BARAT", "unmet_need": 13.8}, {"provinsi": "KALIMANTAN BARAT", "nama": "KOTA PONTIANAK", "unmet_need": 23.0}, {"provinsi": "KALIMANTAN BARAT", "nama": "KOTA SINGKAWANG", "unmet_need": 20.1}, {"provinsi": "KALIMANTAN BARAT", "nama": "MEMPAWAH", "unmet_need": 18.9}, {"provinsi": "KALIMANTAN BARAT", "nama": "SEKADAU", "unmet_need": 14.2}, {"provinsi": "KALIMANTAN BARAT", "nama": "KAYONG UTARA", "unmet_need": 13.3}, {"provinsi": "KALIMANTAN BARAT", "nama": "BENGKAYANG", "unmet_need": 12.4}, {"provinsi": "KALIMANTAN BARAT", "nama": "SAMBAS", "unmet_need": 12.3}, {"provinsi": "KALIMANTAN BARAT", "nama": "LANDAK", "unmet_need": 11.5}, {"provinsi": "KALIMANTAN BARAT", "nama": "KUBU RAYA", "unmet_need": 11.3}, {"provinsi": "KALIMANTAN TENGAH", "nama": "KOTAWARINGIN BARAT", "unmet_need": 13.7}, {"provinsi": "KALIMANTAN SELATAN", "nama": "KOTA BANJARMASIN", "unmet_need": 14.5}, {"provinsi": "KALIMANTAN SELATAN", "nama": "KOTABARU", "unmet_need": 12.5}, {"provinsi": "KALIMANTAN TIMUR", "nama": "KOTA SAMARINDA", "unmet_need": 26.2}, {"provinsi": "KALIMANTAN TIMUR", "nama": "KOTA BALIKPAPAN", "unmet_need": 21.0}, {"provinsi": "KALIMANTAN TIMUR", "nama": "BERAU", "unmet_need": 20.0}, {"provinsi": "KALIMANTAN TIMUR", "nama": "KUTAI TIMUR", "unmet_need": 17.5}, {"provinsi": "KALIMANTAN TIMUR", "nama": "PENAJAM PASER UTARA", "unmet_need": 16.9}, {"provinsi": "KALIMANTAN TIMUR", "nama": "KOTA BONTANG", "unmet_need": 16.8}, {"provinsi": "KALIMANTAN TIMUR", "nama": "KUTAI KARTANEGARA", "unmet_need": 16.8}, {"provinsi": "KALIMANTAN TIMUR", "nama": "MAHAKAM ULU", "unmet_need": 13.8}, {"provinsi": "KALIMANTAN TIMUR", "nama": "PASER", "unmet_need": 12.2}, {"provinsi": "KALIMANTAN UTARA", "nama": "KOTA TARAKAN", "unmet_need": 22.5}, {"provinsi": "KALIMANTAN UTARA", "nama": "MALINAU", "unmet_need": 21.2}, {"provinsi": "KALIMANTAN UTARA", "nama": "NUNUKAN", "unmet_need": 16.6}, {"provinsi": "KALIMANTAN UTARA", "nama": "BULUNGAN", "unmet_need": 14.9}, {"provinsi": "KALIMANTAN UTARA", "nama": "TANA TIDUNG", "unmet_need": 14.0}, {"provinsi": "SULAWESI UTARA", "nama": "KOTA MANADO", "unmet_need": 26.8}, {"provinsi": "SULAWESI UTARA", "nama": "KOTA TOMOHON", "unmet_need": 22.9}, {"provinsi": "SULAWESI UTARA", "nama": "MINAHASA", "unmet_need": 22.9}, {"provinsi": "SULAWESI UTARA", "nama": "KOTA BITUNG", "unmet_need": 18.5}, {"provinsi": "SULAWESI UTARA", "nama": "BOLAANG MONGONDOW", "unmet_need": 17.5}, {"provinsi": "SULAWESI UTARA", "nama": "KOTA KOTAMOBAGU", "unmet_need": 17.3}, {"provinsi": "SULAWESI UTARA", "nama": "KEP. SIAU TAGULANDANG BIARO", "unmet_need": 16.1}, {"provinsi": "SULAWESI UTARA", "nama": "MINAHASA UTARA", "unmet_need": 15.8}, {"provinsi": "SULAWESI UTARA", "nama": "MINAHASA SELATAN", "unmet_need": 14.2}, {"provinsi": "SULAWESI UTARA", "nama": "BOLAANG MONGONDOW UTARA", "unmet_need": 13.9}, {"provinsi": "SULAWESI UTARA", "nama": "KEPULAUAN TALAUD", "unmet_need": 13.3}, {"provinsi": "SULAWESI UTARA", "nama": "KEPULAUAN SANGIHE", "unmet_need": 13.0}, {"provinsi": "SULAWESI UTARA", "nama": "BOLAANG MONGONDOW TIMUR", "unmet_need": 11.8}, {"provinsi": "SULAWESI UTARA", "nama": "BOLAANG MONGONDOW SELATAN", "unmet_need": 11.2}, {"provinsi": "SULAWESI TENGAH", "nama": "DONGGALA", "unmet_need": 21.9}, {"provinsi": "SULAWESI TENGAH", "nama": "BANGGAI LAUT", "unmet_need": 19.5}, {"provinsi": "SULAWESI TENGAH", "nama": "POSO", "unmet_need": 19.3}, {"provinsi": "SULAWESI TENGAH", "nama": "BANGGAI", "unmet_need": 18.6}, {"provinsi": "SULAWESI TENGAH", "nama": "BANGGAI KEPULAUAN", "unmet_need": 17.2}, {"provinsi": "SULAWESI TENGAH", "nama": "SIGI", "unmet_need": 16.7}, {"provinsi": "SULAWESI TENGAH", "nama": "TOJO UNA UNA", "unmet_need": 16.6}, {"provinsi": "SULAWESI TENGAH", "nama": "MOROWALI UTARA", "unmet_need": 15.4}, {"provinsi": "SULAWESI TENGAH", "nama": "BUOL", "unmet_need": 14.9}, {"provinsi": "SULAWESI TENGAH", "nama": "TOLI TOLI", "unmet_need": 14.5}, {"provinsi": "SULAWESI TENGAH", "nama": "PARIGI MOUTONG", "unmet_need": 12.0}, {"provinsi": "SULAWESI SELATAN", "nama": "KEPULAUAN SELAYAR", "unmet_need": 19.0}, {"provinsi": "SULAWESI SELATAN", "nama": "TANA TORAJA", "unmet_need": 18.0}, {"provinsi": "SULAWESI SELATAN", "nama": "MAROS", "unmet_need": 17.8}, {"provinsi": "SULAWESI SELATAN", "nama": "BONE", "unmet_need": 17.5}, {"provinsi": "SULAWESI SELATAN", "nama": "BULUKUMBA", "unmet_need": 17.4}, {"provinsi": "SULAWESI SELATAN", "nama": "SIDENRENG RAPPANG", "unmet_need": 16.9}, {"provinsi": "SULAWESI SELATAN", "nama": "ENREKANG", "unmet_need": 16.2}, {"provinsi": "SULAWESI SELATAN", "nama": "LUWU TIMUR", "unmet_need": 15.9}, {"provinsi": "SULAWESI SELATAN", "nama": "GOWA", "unmet_need": 15.6}, {"provinsi": "SULAWESI SELATAN", "nama": "TORAJA UTARA", "unmet_need": 15.5}, {"provinsi": "SULAWESI SELATAN", "nama": "SOPPENG", "unmet_need": 15.2}, {"provinsi": "SULAWESI SELATAN", "nama": "SINJAI", "unmet_need": 15.0}, {"provinsi": "SULAWESI SELATAN", "nama": "KOTA PARE PARE", "unmet_need": 14.4}, {"provinsi": "SULAWESI SELATAN", "nama": "LUWU", "unmet_need": 13.2}, {"provinsi": "SULAWESI SELATAN", "nama": "WAJO", "unmet_need": 13.2}, {"provinsi": "SULAWESI SELATAN", "nama": "KOTA PALOPO", "unmet_need": 13.1}, {"provinsi": "SULAWESI SELATAN", "nama": "PANGKAJENE KEPULAUAN", "unmet_need": 12.8}, {"provinsi": "SULAWESI SELATAN", "nama": "BARRU", "unmet_need": 12.4}, {"provinsi": "SULAWESI SELATAN", "nama": "TAKALAR", "unmet_need": 12.0}, {"provinsi": "SULAWESI TENGGARA", "nama": "KOTA KENDARI", "unmet_need": 33.3}, {"provinsi": "SULAWESI TENGGARA", "nama": "BUTON TENGAH", "unmet_need": 25.1}, {"provinsi": "SULAWESI TENGGARA", "nama": "MUNA", "unmet_need": 23.8}, {"provinsi": "SULAWESI TENGGARA", "nama": "BUTON UTARA", "unmet_need": 22.6}, {"provinsi": "SULAWESI TENGGARA", "nama": "KOLAKA", "unmet_need": 17.9}, {"provinsi": "SULAWESI TENGGARA", "nama": "WAKATOBI", "unmet_need": 17.9}, {"provinsi": "SULAWESI TENGGARA", "nama": "MUNA BARAT", "unmet_need": 17.0}, {"provinsi": "SULAWESI TENGGARA", "nama": "KONAWE UTARA", "unmet_need": 16.7}, {"provinsi": "SULAWESI TENGGARA", "nama": "KOLAKA TIMUR", "unmet_need": 15.6}, {"provinsi": "SULAWESI TENGGARA", "nama": "KONAWE", "unmet_need": 15.3}, {"provinsi": "SULAWESI TENGGARA", "nama": "KONAWE SELATAN", "unmet_need": 15.2}, {"provinsi": "SULAWESI TENGGARA", "nama": "KOLAKA UTARA", "unmet_need": 14.8}, {"provinsi": "SULAWESI TENGGARA", "nama": "BUTON SELATAN", "unmet_need": 14.3}, {"provinsi": "SULAWESI TENGGARA", "nama": "KOTA BAU BAU", "unmet_need": 14.0}, {"provinsi": "SULAWESI TENGGARA", "nama": "BOMBANA", "unmet_need": 13.9}, {"provinsi": "SULAWESI TENGGARA", "nama": "BUTON", "unmet_need": 12.4}, {"provinsi": "GORONTALO", "nama": "GORONTALO UTARA", "unmet_need": 15.8}, {"provinsi": "GORONTALO", "nama": "KOTA GORONTALO", "unmet_need": 15.7}, {"provinsi": "GORONTALO", "nama": "BONE BOLANGO", "unmet_need": 14.1}, {"provinsi": "GORONTALO", "nama": "POHUWATO", "unmet_need": 12.1}, {"provinsi": "GORONTALO", "nama": "BOALEMO", "unmet_need": 11.1}, {"provinsi": "SULAWESI BARAT", "nama": "MAMUJU", "unmet_need": 30.0}, {"provinsi": "SULAWESI BARAT", "nama": "POLEWALI MANDAR", "unmet_need": 24.5}, {"provinsi": "SULAWESI BARAT", "nama": "PASANGKAYU", "unmet_need": 21.1}, {"provinsi": "SULAWESI BARAT", "nama": "MAJENE", "unmet_need": 21.0}, {"provinsi": "SULAWESI BARAT", "nama": "MAMUJU TENGAH", "unmet_need": 14.4}, {"provinsi": "MALUKU", "nama": "MALUKU BARAT DAYA", "unmet_need": 45.3}, {"provinsi": "MALUKU", "nama": "KEPULAUAN TANIMBAR", "unmet_need": 33.7}, {"provinsi": "MALUKU", "nama": "KEPULAUAN ARU", "unmet_need": 32.8}, {"provinsi": "MALUKU", "nama": "SERAM BAGIAN TIMUR", "unmet_need": 31.4}, {"provinsi": "MALUKU", "nama": "KOTA TUAL", "unmet_need": 25.5}, {"provinsi": "MALUKU", "nama": "SERAM BAGIAN BARAT", "unmet_need": 23.5}, {"provinsi": "MALUKU", "nama": "KOTA AMBON", "unmet_need": 21.9}, {"provinsi": "MALUKU", "nama": "MALUKU TENGAH", "unmet_need": 21.6}, {"provinsi": "MALUKU", "nama": "MALUKU TENGGARA", "unmet_need": 20.0}, {"provinsi": "MALUKU", "nama": "BURU SELATAN", "unmet_need": 15.9}, {"provinsi": "MALUKU", "nama": "BURU", "unmet_need": 12.9}, {"provinsi": "MALUKU UTARA", "nama": "HALMAHERA SELATAN", "unmet_need": 25.4}, {"provinsi": "MALUKU UTARA", "nama": "KOTA TIDORE KEPULAUAN", "unmet_need": 17.9}, {"provinsi": "MALUKU UTARA", "nama": "PULAU MOROTAI", "unmet_need": 15.7}, {"provinsi": "MALUKU UTARA", "nama": "PULAU TALIABU", "unmet_need": 15.4}, {"provinsi": "MALUKU UTARA", "nama": "HALMAHERA UTARA", "unmet_need": 14.7}, {"provinsi": "MALUKU UTARA", "nama": "KEPULAUAN SULA", "unmet_need": 13.8}, {"provinsi": "MALUKU UTARA", "nama": "KOTA TERNATE", "unmet_need": 12.2}, {"provinsi": "PAPUA", "nama": "KOTA JAYAPURA", "unmet_need": 48.5}, {"provinsi": "PAPUA", "nama": "BIAK NUMFOR", "unmet_need": 46.6}, {"provinsi": "PAPUA", "nama": "JAYAPURA", "unmet_need": 43.9}, {"provinsi": "PAPUA", "nama": "KEPULAUAN YAPEN", "unmet_need": 35.9}, {"provinsi": "PAPUA", "nama": "KEEROM", "unmet_need": 35.3}, {"provinsi": "PAPUA", "nama": "SARMI", "unmet_need": 34.4}, {"provinsi": "PAPUA", "nama": "SUPIORI", "unmet_need": 34.4}, {"provinsi": "PAPUA", "nama": "MAMBERAMO RAYA", "unmet_need": 33.9}, {"provinsi": "PAPUA", "nama": "WAROPEN", "unmet_need": 25.3}, {"provinsi": "PAPUA BARAT", "nama": "TELUK WONDAMA", "unmet_need": 42.4}, {"provinsi": "PAPUA BARAT", "nama": "TELUK BINTUNI", "unmet_need": 40.1}, {"provinsi": "PAPUA BARAT", "nama": "FAKFAK", "unmet_need": 28.6}, {"provinsi": "PAPUA BARAT", "nama": "KAIMANA", "unmet_need": 24.8}, {"provinsi": "PAPUA BARAT", "nama": "MANOKWARI SELATAN", "unmet_need": 32.4}, {"provinsi": "PAPUA BARAT", "nama": "PEGUNUNGAN ARFAK", "unmet_need": 17.9}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "PUNCAK BINTANG", "unmet_need": 52.4}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "LANNY JAYA", "unmet_need": 49.6}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "MAMBERAMO TENGAH", "unmet_need": 33.2}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "TOLIKARA", "unmet_need": 30.4}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "YALIMO", "unmet_need": 23.4}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "JAYAWIJAYA", "unmet_need": 20.8}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "NDUGA", "unmet_need": 17.0}, {"provinsi": "PAPUA PEGUNUNGAN", "nama": "YAHUKIMO", "unmet_need": 17.0}, {"provinsi": "PAPUA BARAT DAYA", "nama": "RAJA AMPAT", "unmet_need": "NA"}, {"provinsi": "PAPUA BARAT DAYA", "nama": "TAMBRAUW", "unmet_need": 68.0}, {"provinsi": "PAPUA BARAT DAYA", "nama": "KOTA SORONG", "unmet_need": 51.1}, {"provinsi": "PAPUA BARAT DAYA", "nama": "MAYBRAT", "unmet_need": 48.4}, {"provinsi": "PAPUA BARAT DAYA", "nama": "SORONG SELATAN", "unmet_need": 47.1}, {"provinsi": "PAPUA BARAT DAYA", "nama": "SORONG", "unmet_need": 30.6}, {"provinsi": "PAPUA TENGAH", "nama": "PANIAI", "unmet_need": "NA"}, {"provinsi": "PAPUA TENGAH", "nama": "PUNCAK JAYA", "unmet_need": "NA"}, {"provinsi": "PAPUA TENGAH", "nama": "INTAN JAYA", "unmet_need": 52.1}, {"provinsi": "PAPUA TENGAH", "nama": "DEIYAI", "unmet_need": 31.1}, {"provinsi": "PAPUA TENGAH", "nama": "MIMIKA", "unmet_need": 31.1}, {"provinsi": "PAPUA TENGAH", "nama": "NABIRE", "unmet_need": 30.2}, {"provinsi": "PAPUA TENGAH", "nama": "DOGIYAI", "unmet_need": 18.2}, {"provinsi": "PAPUA TENGAH", "nama": "PUNCAK", "unmet_need": 14.2}, {"provinsi": "PAPUA SELATAN", "nama": "ASMAT", "unmet_need": 58.2}, {"provinsi": "PAPUA SELATAN", "nama": "BOVEN DIGOEL", "unmet_need": 52.9}, {"provinsi": "PAPUA SELATAN", "nama": "MAPPI", "unmet_need": 42.1}, {"provinsi": "PAPUA SELATAN", "nama": "MERAUKE", "unmet_need": 23.8}];
+
+        // Chart 1: Top 20
+        const ctx1 = document.getElementById('top20Chart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: top20Data.map(d => d.nama + ' (' + d.provinsi + ')'),
+                datasets: [{
+                    label: 'Unmet Need (%)',
+                    data: top20Data.map(d => d.unmet_need),
+                    backgroundColor: top20Data.map(d => getColor(d.unmet_need)),
+                    borderColor: top20Data.map(d => getColor(d.unmet_need)),
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.x + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 70,
+                        title: {
+                            display: true,
+                            text: 'Unmet Need (%)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Provinsi Percentage
+        const sortedProvPct = [...provSummary].sort((a,b) => b.percentage - a.percentage);
+        const ctx2 = document.getElementById('provPercentChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: sortedProvPct.map(d => d.provinsi),
+                datasets: [{
+                    label: 'Persentase Kab/Kota di Atas 11% (%)',
+                    data: sortedProvPct.map(d => d.percentage),
+                    backgroundColor: sortedProvPct.map(d => {
+                        if (d.percentage === 100) return '#c53030';
+                        if (d.percentage >= 80) return '#dd6b20';
+                        if (d.percentage >= 50) return '#d69e2e';
+                        return '#38a169';
+                    }),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const p = sortedProvPct[context.dataIndex];
+                                return p.count + '/' + p.total + ' (' + p.percentage + '%)';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Persentase (%)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 3: Average per provinsi
+        const sortedProvAvg = [...provSummary].sort((a,b) => b.avg_unmet - a.avg_unmet);
+        const ctx3 = document.getElementById('provAvgChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: sortedProvAvg.map(d => d.provinsi),
+                datasets: [{
+                    label: 'Rata-rata Unmet Need (%)',
+                    data: sortedProvAvg.map(d => d.avg_unmet),
+                    backgroundColor: sortedProvAvg.map(d => getColor(d.avg_unmet)),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Rata-rata Unmet Need (%)'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart 4: Count per provinsi
+        const sortedProvCount = [...provSummary].sort((a,b) => b.count - a.count);
+        const ctx4 = document.getElementById('provCountChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'bar',
+            data: {
+                labels: sortedProvCount.map(d => d.provinsi),
+                datasets: [{
+                    label: 'Jumlah Kab/Kota',
+                    data: sortedProvCount.map(d => d.count),
+                    backgroundColor: '#2c5282',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const p = sortedProvCount[context.dataIndex];
+                                return p.count + ' kab/kota (dari ' + p.total + ')';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Jumlah Kab/Kota'
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // DataTable
+        function getCategory(value) {
+            if (value === 'NA') return '<span class="badge" style="background:#718096">NA</span>';
+            if (value >= 40) return '<span class="badge badge-very-high">Sangat Tinggi</span>';
+            if (value >= 25) return '<span class="badge badge-high">Tinggi</span>';
+            if (value >= 17) return '<span class="badge badge-medium">Sedang</span>';
+            return '<span class="badge badge-low">Batas</span>';
+        }
+
+        const tableData = allData.map((d, i) => [
+            i + 1,
+            d.provinsi,
+            d.nama,
+            d.unmet_need === 'NA' ? 'NA' : d.unmet_need + '%',
+            getCategory(d.unmet_need === 'NA' ? 0 : d.unmet_need)
+        ]);
+
+        $(document).ready(function() {
+            $('#dataTable').DataTable({
+                data: tableData,
+                pageLength: 25,
+                lengthMenu: [10, 25, 50, 100, 200],
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ data",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Selanjutnya",
+                        previous: "Sebelumnya"
+                    }
+                },
+                order: [[3, 'desc']]
+            });
+        });
+    </script>
+</body>
+</html>
